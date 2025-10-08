@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love & Football Game - Ballon Visible</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.55.2/phaser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff4d6d;
+      --primary-light: #ff8fa3;
+      --primary-dark: #c9184a;
+      --secondary: #4361ee;
+      --secondary-dark: #3a0ca3;
+      --accent: #2ec4b6;
+      --success: #4cc9f0;
+      --bg: #fff6f8;
+      --card: #ffffff;
+      --text: #333333;
+      --muted: #666666;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    .game-container {
+      max-width: 500px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    header {
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+    }
+    
+    header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    
+    .logo {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      animation: pulse 2s infinite;
+    }
+    
+    .content {
+      padding: 20px;
+    }
+    
+    .screen {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .screen.active {
+      display: block;
+    }
+    
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.3);
+      text-align: center;
+      margin: 10px 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      border-radius: 100%;
+      transform: scale(1, 1) translate(-50%);
+      transform-origin: 50% 50%;
+    }
+    
+    .btn:focus:not(:active)::after {
+      animation: ripple 1s ease-out;
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(255, 77, 109, 0.4);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+    
+    .btn-large {
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 15px 0;
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .subscription-panel {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: scaleIn 0.3s ease;
+    }
+    
+    .questions {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .question {
+      background: #f9f9f9;
+      border-radius: 15px;
+      padding: 15px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+    
+    .question:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+    
+    .question h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+    
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .option:hover {
+      background: #ffeef1;
+      transform: translateX(5px);
+    }
+    
+    .option.selected {
+      background: linear-gradient(135deg, #ffeef1 0%, #ffd6dd 100%);
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(255, 77, 109, 0.2);
+    }
+    
+    .option input {
+      accent-color: var(--primary);
+    }
+    
+    .score-display {
+      text-align: center;
+      margin: 25px 0;
+    }
+    
+    .score-title {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    
+    .score-value {
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 15px;
+      color: var(--primary);
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    
+    .progress-bar {
+      height: 20px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0 auto;
+      width: 80%;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      width: 0%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      transition: width 2s ease-in-out;
+      box-shadow: 0 0 10px rgba(255, 77, 109, 0.5);
+    }
+    
+    .progress-text {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    
+    .game-canvas {
+      width: 100%;
+      height: 300px;
+      margin: 20px 0;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+      background: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .share-section {
+      background: #f9f9f9;
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    
+    .share-section:hover {
+      box-shadow: var(--shadow);
+    }
+    
+    .share-section h3 {
+      margin-bottom: 15px;
+      color: var(--primary);
+    }
+    
+    .friend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+      justify-content: center;
+    }
+    
+    .friend-pill {
+      background: #ffeef1;
+      color: var(--primary-dark);
+      border-radius: 20px;
+      padding: 8px 15px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      animation: popIn 0.3s ease;
+    }
+    
+    .emoji-rain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+    
+    .emoji {
+      position: absolute;
+      font-size: 24px;
+      top: -50px;
+      animation: fall linear forwards;
+    }
+    
+    .level-badge {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      animation: pulse 2s infinite;
+    }
+    
+    .hall-of-fame {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    .hof-item {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+    
+    .hof-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .hof-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin: 0 auto 5px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+    
+    .player-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+    }
+    
+    .player-option {
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid #eee;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .player-option:hover {
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+    
+    .player-option.selected {
+      border-color: var(--primary);
+      background: #ffeef1;
+      box-shadow: 0 5px 15px rgba(255, 77, 109, 0.2);
+    }
+    
+    .player-emoji {
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    
+    .quote {
+      font-style: italic;
+      text-align: center;
+      margin: 15px 0;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .affirmation-card {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin: 10px 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid var(--primary);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .player-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+    }
+    
+    .player-info h3 {
+      margin: 0;
+      color: var(--primary-dark);
+    }
+    
+    .player-info p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    
+    .unlock-message {
+      text-align: center;
+      background: linear-gradient(135deg, #ff8fa3 0%, #ff4d6d 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      animation: pulse 2s infinite;
+    }
+    
+    .social-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+    
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+      color: white;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .social-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(67, 97, 238, 0.4);
+    }
+    
+    .game-instructions {
+      text-align: center;
+      margin: 15px 0;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+    
+    #phaser-game {
+      width: 100%;
+      height: 100%;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      80% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes ripple {
+      0% {
+        transform: scale(0, 0);
+        opacity: 1;
+      }
+      20% {
+        transform: scale(25, 25);
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(40, 40);
+      }
+    }
+    
+    @keyframes scaleIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px rgba(255, 77, 109, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(255, 77, 109, 0.8); }
+      100% { box-shadow: 0 0 5px rgba(255, 77, 109, 0.5); }
+    }
+    
+    .glow {
+      animation: glow 2s infinite;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 600px) {
+      .player-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .hall-of-fame {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+      
+      .player-header {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <!-- ÉCRAN D'ACCUEIL -->
+    <section id="screen-welcome" class="screen active">
+      <header>
+        <div class="logo">❤️⚽</div>
+        <h1>LOVE & FOOTBALL GAME</h1>
+        <p>Découvre ta compatibilité amoureuse à travers le football!</p>
+      </header>
+      
+      <div class="content">
+        <div class="score-display">
+          <div class="score-title">JOUES MAINTENANT</div>
+          <div class="score-value">0%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 0%">
+              <div class="progress-text">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+          <button id="btn-start" class="btn btn-large">COMMENCER L'AVENTURE</button>
+        </div>
+        
+        <div class="share-section">
+          <h3>DÉBLOQUE TOUS LES NIVEAUX</h3>
+          <p>Abonne-toi et partage pour accéder à l'expérience complète!</p>
+          <button id="btn-subscribe" class="btn btn-secondary">S'ABONNER</button>
+        </div>
+        
+        <div class="quote">
+          "Le football et l'amour sont les deux seules choses qui font battre le cœur du monde."
+        </div>
+      </div>
+    </section>
+    
+    <!-- NIVEAU 1: LOVE KICK-OFF -->
+    <section id="screen-level1" class="screen">
+      <header>
+        <h1>NIVEAU 1: LOVE KICK-OFF</h1>
+        <p>Réponds aux questions pour découvrir ton profil amoureux</p>
+      </header>
+      
+      <div class="content">
+        <div class="questions">
+          <div class="question">
+            <h3>1) Ton crush répond à tes messages:</h3>
+            <label class="option"><input type="radio" name="q1" value="immediat" /> Immédiatement 💖</label>
+            <label class="option"><input type="radio" name="q1" value="1h" /> Dans l'heure 😊</label>
+            <label class="option"><input type="radio" name="q1" value="1j" /> Dans la journée 🙂</label>
+            <label class="option"><input type="radio" name="q1" value="jamais" /> Rarement / Jamais 😔</label>
+          </div>
+
+          <div class="question">
+            <h3>2) Tu préfères:</h3>
+            <label class="option"><input type="radio" name="q2" value="date" /> Un rendez-vous romantique 🌹</label>
+            <label class="option"><input type="radio" name="q2" value="match" /> Regarder un match ensemble ⚽</label>
+            <label class="option"><input type="radio" name="q2" value="both" /> Les deux ! ❤️⚽</label>
+          </div>
+
+          <div class="question">
+            <h3>3) Ton joueur préféré (ton style amoureux) :</h3>
+            <div class="player-grid">
+              <label class="player-option"><input type="radio" name="q3" value="Messi" hidden /> <div class="player-emoji">❤️</div> Messi</label>
+              <label class="player-option"><input type="radio" name="q3" value="Ronaldo" hidden /> <div class="player-emoji">💘</div> Ronaldo</label>
+              <label class="player-option"><input type="radio" name="q3" value="Mbappé" hidden /> <div class="player-emoji">⚡</div> Mbappé</label>
+              <label class="player-option"><input type="radio" name="q3" value="Lamine Yamal" hidden /> <div class="player-emoji">🌟</div> Lamine Yamal</label>
+            </div>
+          </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+          <button id="btn-submit-quiz" class="btn">TERMINER LE QUIZ</button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- RÉSULTATS NIVEAU 1 -->
+    <section id="screen-results1" class="screen">
+      <header>
+        <h1>TON RÉSULTAT LOVE & FOUTBALL</h1>
+        <p>Découvre ton profil amoureux!</p>
+      </header>
+      
+      <div class="content">
+        <div class="score-display">
+          <div class="score-title">TON SCORE SENTIMENTAL</div>
+          <div class="score-value" id="love-score">0%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="love-bar">
+              <div class="progress-text" id="love-text">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div id="affirmations-container">
+          <!-- Les affirmations seront générées ici par JavaScript -->
+        </div>
+        
+        <div class="unlock-message">
+          <h3>💝 DÉBLOQUE LE NIVEAU 2! 💝</h3>
+          <p>Abonne-toi, like et partage pour découvrir la suite de ton aventure Love & Football!</p>
+          
+          <div class="social-buttons">
+            <div class="social-btn" id="btn-tiktok">🎵</div>
+            <div class="social-btn" id="btn-like">👍</div>
+            <div class="social-btn" id="btn-share-final">📤</div>
+          </div>
+          
+          <p>Partage avec tes amis et défie-les de battre ton score!</p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+          <button id="btn-level2" class="btn btn-large">DÉBLOQUER NIVEAU 2</button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- NIVEAU 2: PENALTY LOVE -->
+    <section id="screen-level2" class="screen">
+      <header>
+        <h1>NIVEAU 2: PENALTY LOVE</h1>
+        <p>Marque des buts pour augmenter ton score!</p>
+      </header>
+      
+      <div class="content">
+        <div class="score-display">
+          <div class="score-title">TON SCORE</div>
+          <div class="score-value" id="game-score">0</div>
+        </div>
+        
+        <div class="game-instructions">
+          <p>👆 CLIQUE sur le ballon pour tirer vers le but!</p>
+          <p>🎯 Atteins 100 points pour débloquer le niveau suivant</p>
+        </div>
+        
+        <div class="game-canvas">
+          <div id="phaser-game"></div>
+        </div>
+        
+        <div class="share-section">
+          <h3>POUR DÉBLOQUER LE NIVEAU 3</h3>
+          <p>Atteins 100 points et partage avec tes amis!</p>
+          <button id="btn-level3" class="btn btn-secondary">DÉBLOQUER NIVEAU 3</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <div class="emoji-rain" id="emojiRain"></div>
+  
+  <footer>
+    Love & Football Game - Une expérience unique mêlant amour et football
+  </footer>
+
+  <!-- Overlay d'abonnement -->
+  <div id="subscription-overlay" class="overlay hidden">
+    <div class="subscription-panel">
+      <h2>ABONNE-TOI POUR DÉBLOQUER TOUT LE JEU</h2>
+      <p>Rejoins l'aventure Love & Football et accède à tous les niveaux!</p>
+      <button id="btn-confirm-subscribe" class="btn">S'ABONNER MAINTENANT</button>
+      <button id="btn-close-subscribe" class="btn btn-secondary" style="margin-top: 10px;">PLUS TARD</button>
+    </div>
+  </div>
+
+  <script>
+    // État global du jeu
+    const gameState = {
+      level: 1,
+      isSubscribed: false,
+      sharedCount: 0,
+      loveScore: 0,
+      footballScore: 0,
+      selectedPlayer: null,
+      sharedFriends: new Set(),
+      gameScore: 0,
+      finalScore: 0,
+      phaserGame: null
+    };
+
+    // Données des joueurs et leurs affirmations
+    const players = {
+      Messi: {
+        name: "Lionel Messi",
+        affirmations: [
+          "Comme Messi avec le Barça, tu es fidèle en amour et tu construis des relations durables.",
+          "Ton amour est technique et précis, tu sais exactement comment rendre ton partenaire heureux.",
+          "À l'image de Messi menant l'Argentine vers la gloire, tu guides ton couple vers le bonheur.",
+          "Tu préfères les gestes discrets mais profonds aux grandes déclarations, comme les passes décisives de Messi.",
+          "Ton amour est humble mais intense, à l'image du jeu de Messi."
+        ],
+        emojis: ["⚽", "🇦🇷", "🔵", "🔴", "⭐", "👑", "💫", "❤️"],
+        quote: "Romantique et irrésistible"
+      },
+      Ronaldo: {
+        name: "Cristiano Ronaldo",
+        affirmations: [
+          "Tu abordes l'amour avec la détermination de Ronaldo, toujours à la recherche de l'excellence.",
+          "Tu es ambitieux en amour comme CR7 sur le terrain, visant toujours le top.",
+          "Ton amour est intense et passionné, à l'image des célébrations de Ronaldo.",
+          "Tu prends soin de toi pour plaire à ton partenaire, comme Ronaldo entretient son corps.",
+          "Tu aimes les grandes déclarations d'amour, comme Ronaldo aime les grands moments."
+        ],
+        emojis: ["⚽", "🇵🇹", "👑", "💪", "🔥", "⭐", "🚀", "💘"],
+        quote: "Séducteur dans l'âme"
+      },
+      Mbappé: {
+        name: "Kylian Mbappé",
+        affirmations: [
+          "Ton amour est jeune, vif et plein d'avenir, comme le talent de Mbappé.",
+          "Tu es rapide pour conquérir le cœur de ceux qui t'intéressent.",
+          "Tu abordes l'amour avec audace et sans complexe.",
+          "Comme Mbappé, tu as un avenir brillant devant toi en amour.",
+          "Ton amour est moderne et sans tabous."
+        ],
+        emojis: ["⚽", "🇫🇷", "💨", "🚀", "⭐", "🌠", "⚡", "🌟"],
+        quote: "Rapide et imprévisible"
+      },
+      "Lamine Yamal": {
+        name: "Lamine Yamal",
+        affirmations: [
+          "Ton amour est plein de promesses et d'avenir, comme le talent de Lamine Yamal.",
+          "Tu abordes les relations avec fraîcheur et enthousiasme.",
+          "Tu as un potentiel énorme en amour et tu ne cesses de t'améliorer.",
+          "Comme Lamine Yamal, tu surprends par ta maturité malgré ton jeune âge.",
+          "Ton amour est comme une étoile montante : de plus en plus brillant."
+        ],
+        emojis: ["⚽", "🌟", "🚀", "🌠", "💫", "⭐", "🔵", "🔴"],
+        quote: "Jeune talent prometteur"
+      }
+    };
+
+    // Citations aléatoires
+    const quotes = [
+      "L'amour est le seul jeu qui vaut la peine d'être joué.",
+      "Le football, comme l'amour, exige passion et dévouement.",
+      "Dans le jeu de l'amour, il n'y a pas de hors-jeu.",
+      "Un cœur amoureux marque toujours des buts en or.",
+      "L'amour est le seul sport où tout le monde peut être champion."
+    ];
+
+    // Éléments DOM
+    const screens = {
+      welcome: document.getElementById('screen-welcome'),
+      level1: document.getElementById('screen-level1'),
+      results1: document.getElementById('screen-results1'),
+      level2: document.getElementById('screen-level2')
+    };
+
+    const buttons = {
+      start: document.getElementById('btn-start'),
+      subscribe: document.getElementById('btn-subscribe'),
+      submitQuiz: document.getElementById('btn-submit-quiz'),
+      level2: document.getElementById('btn-level2'),
+      level3: document.getElementById('btn-level3'),
+      confirmSubscribe: document.getElementById('btn-confirm-subscribe'),
+      closeSubscribe: document.getElementById('btn-close-subscribe'),
+      tiktok: document.getElementById('btn-tiktok'),
+      like: document.getElementById('btn-like'),
+      shareFinal: document.getElementById('btn-share-final')
+    };
+
+    const overlay = document.getElementById('subscription-overlay');
+    const loveScoreEl = document.getElementById('love-score');
+    const loveBar = document.getElementById('love-bar');
+    const loveText = document.getElementById('love-text');
+    const affirmationsContainer = document.getElementById('affirmations-container');
+    const emojiRain = document.getElementById('emojiRain');
+    const gameScoreEl = document.getElementById('game-score');
+    const phaserContainer = document.getElementById('phaser-game');
+
+    // Sons (simulés avec l'API Web Audio)
+    let audioContext;
+    function playSound(frequency, duration) {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = frequency;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + duration);
+    }
+
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', function() {
+      // Écouteurs d'événements
+      buttons.start.addEventListener('click', () => showScreen('level1'));
+      buttons.subscribe.addEventListener('click', showSubscriptionOverlay);
+      buttons.submitQuiz.addEventListener('click', calculateResults);
+      buttons.level2.addEventListener('click', () => unlockLevel(2));
+      buttons.level3.addEventListener('click', () => unlockLevel(3));
+      buttons.confirmSubscribe.addEventListener('click', confirmSubscription);
+      buttons.closeSubscribe.addEventListener('click', hideSubscriptionOverlay);
+      buttons.tiktok.addEventListener('click', subscribeTikTok);
+      buttons.like.addEventListener('click', likeGame);
+      buttons.shareFinal.addEventListener('click', shareGame);
+      
+      // Ajouter des effets aux options
+      document.querySelectorAll('.option input, .player-option').forEach(element => {
+        element.addEventListener('click', () => {
+          playSound(523.25, 0.1); // Son Do
+          
+          // Ajouter un effet visuel
+          if (element.type === 'radio') {
+            document.querySelectorAll(`input[name="${element.name}"]`).forEach(input => {
+              input.parentElement.classList.remove('selected');
+            });
+            element.parentElement.classList.add('selected');
+          } else {
+            document.querySelectorAll('.player-option').forEach(opt => {
+              opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+          }
+        });
+      });
+      
+      // Afficher l'écran d'accueil au chargement
+      showScreen('welcome');
+    });
+
+    // Afficher un écran spécifique
+    function showScreen(screenName) {
+      // Cacher tous les écrans
+      Object.values(screens).forEach(screen => {
+        screen.classList.remove('active');
+      });
+      
+      // Afficher l'écran demandé
+      screens[screenName].classList.add('active');
+      
+      // Initialiser l'écran si nécessaire
+      if (screenName === 'level2' && !gameState.phaserGame) {
+        initLevel2Game();
+      }
+    }
+
+    // Afficher l'overlay d'abonnement
+    function showSubscriptionOverlay() {
+      overlay.classList.remove('hidden');
+      playSound(392.00, 0.2); // Son Sol
+    }
+
+    // Cacher l'overlay d'abonnement
+    function hideSubscriptionOverlay() {
+      overlay.classList.add('hidden');
+      playSound(349.23, 0.2); // Son Fa
+    }
+
+    // Confirmer l'abonnement
+    function confirmSubscription() {
+      gameState.isSubscribed = true;
+      hideSubscriptionOverlay();
+      playSound(659.25, 0.3); // Son Mi (aigu)
+      
+      // Effet de confetti pour célébrer l'abonnement
+      createConfetti();
+      
+      // Mettre à jour l'interface en fonction de l'abonnement
+      updateUI();
+    }
+
+    // S'abonner à TikTok
+    function subscribeTikTok() {
+      // En production, cela ouvrirait le profil TikTok
+      window.open('https://tiktok.com/@marcel.faya.leno', '_blank');
+      playSound(783.99, 0.3); // Son Sol (aigu)
+      
+      // Simuler l'abonnement
+      gameState.isSubscribed = true;
+      
+      // Afficher un message de confirmation
+      alert('Merci pour ton abonnement ! ❤️⚽');
+      updateUI();
+    }
+
+    // Aimer le jeu
+    function likeGame() {
+      playSound(659.25, 0.2); // Son Mi
+      
+      // Animation de like
+      buttons.like.style.transform = 'scale(1.3)';
+      setTimeout(() => {
+        buttons.like.style.transform = 'scale(1)';
+      }, 300);
+      
+      // Afficher un message de confirmation
+      alert('Merci pour ton like ! 👍❤️');
+    }
+
+    // Partager le jeu
+    function shareGame() {
+      playSound(523.25, 0.2); // Son Do
+      
+      // Animation de partage
+      buttons.shareFinal.style.transform = 'scale(1.3)';
+      setTimeout(() => {
+        buttons.shareFinal.style.transform = 'scale(1)';
+      }, 300);
+      
+      // Simuler le partage
+      const shareMessage = `J'ai obtenu ${gameState.loveScore}% au Love & Football Game ! 🏆❤️⚽\n\n${getRandomAffirmation()}\n\nÀ toi de battre mon record ! 💪\n\nJouez maintenant : [lien du jeu]`;
+      
+      // En production, cela utiliserait l'API Web Share si disponible
+      if (navigator.share) {
+        navigator.share({
+          title: 'Love & Football Game',
+          text: shareMessage,
+          url: window.location.href
+        })
+        .then(() => console.log('Partage réussi'))
+        .catch((error) => {
+          // Fallback: copier dans le presse-papier
+          copyToClipboard(shareMessage);
+          alert('Message copié dans le presse-papier ! Colle-le pour partager. 📋');
+        });
+      } else {
+        // Fallback: copier dans le presse-papier
+        copyToClipboard(shareMessage);
+        alert('Message copié dans le presse-papier ! Colle-le pour partager. 📋');
+      }
+      
+      gameState.sharedCount++;
+      updateUI();
+    }
+
+    // Copier dans le presse-papier
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    // Obtenir une affirmation aléatoire
+    function getRandomAffirmation() {
+      const player = players[gameState.selectedPlayer];
+      return player.affirmations[Math.floor(Math.random() * player.affirmations.length)];
+    }
+
+    // Calculer les résultats du quiz
+    function calculateResults() {
+      const q1 = document.querySelector('input[name="q1"]:checked');
+      const q2 = document.querySelector('input[name="q2"]:checked');
+      const q3 = document.querySelector('input[name="q3"]:checked');
+      
+      if (!q1 || !q2 || !q3) { 
+        alert('Merci de répondre à toutes les questions !'); 
+        playSound(261.63, 0.3); // Son Do (grave)
+        return; 
+      }
+      
+      // Déterminer le joueur sélectionné
+      gameState.selectedPlayer = q3.value;
+      
+      // Calculer le score (simplifié pour l'exemple)
+      let love = 0;
+      
+      if (q1.value === 'immediat') love += 30;
+      else if (q1.value === '1h') love += 20;
+      else if (q1.value === '1j') love += 10;
+      
+      if (q2.value === 'date') love += 35;
+      else if (q2.value === 'match') love += 25;
+      else if (q2.value === 'both') love += 30;
+      
+      gameState.loveScore = Math.min(100, love);
+      
+      // Jouer un son de réussite
+      playSound(783.99, 0.5); // Son Sol (aigu)
+      
+      // Afficher les résultats
+      showResults();
+      
+      // Passer à l'écran de résultats
+      showScreen('results1');
+    }
+
+    // Afficher les résultats du quiz
+    function showResults() {
+      const player = players[gameState.selectedPlayer];
+      
+      // Mettre à jour le score
+      loveScoreEl.textContent = `${gameState.loveScore}%`;
+      loveBar.style.width = `${gameState.loveScore}%`;
+      loveText.textContent = `${gameState.loveScore}%`;
+      
+      // Afficher les informations du joueur
+      affirmationsContainer.innerHTML = `
+        <div class="affirmation-card">
+          <div class="player-header">
+            <div class="player-avatar">${player.emojis[0]}</div>
+            <div class="player-info">
+              <h3>${player.name}</h3>
+              <p>${player.quote}</p>
+            </div>
+          </div>
+          
+          <h3>TES AFFIRMATIONS D'AMOUR:</h3>
+          ${getRandomAffirmations(player.affirmations, 3).map(affirmation => `
+            <div class="affirmation">${affirmation}</div>
+          `).join('')}
+        </div>
+      `;
+      
+      // Lancer la pluie d'emojis pour les scores élevés
+      if (gameState.loveScore > 70) {
+        startEmojiRain(player.emojis);
+      }
+      
+      // Effet de confetti pour célébrer
+      createConfetti();
+    }
+
+    // Obtenir des affirmations aléatoires
+    function getRandomAffirmations(affirmations, count) {
+      const shuffled = [...affirmations].sort(() => 0.5 - Math.random());
+      return shuffled.slice(0, count);
+    }
+
+    // Mettre à jour l'interface en fonction de l'état du jeu
+    function updateUI() {
+      // Activer/désactiver les boutons en fonction des conditions
+      buttons.level2.classList.toggle('disabled', 
+        !(gameState.isSubscribed && gameState.sharedCount >= 1));
+      
+      buttons.level3.classList.toggle('disabled', 
+        !(gameState.isSubscribed && gameState.gameScore >= 100));
+    }
+
+    // Débloquer un niveau
+    function unlockLevel(level) {
+      if (level === 2 && (!gameState.isSubscribed || gameState.sharedCount < 1)) {
+        alert('Pour débloquer le niveau 2, abonne-toi et partage le jeu avec tes amis.');
+        showSubscriptionOverlay();
+        return;
+      }
+      
+      if (level === 3 && (!gameState.isSubscribed || gameState.gameScore < 100)) {
+        alert('Pour débloquer le niveau 3, abonne-toi et atteins 100 points au niveau 2.');
+        return;
+      }
+      
+      gameState.level = level;
+      showScreen(`level${level}`);
+      
+      // Jouer un son de déblocage
+      playSound(1046.50, 0.4); // Son Do (très aigu)
+    }
+
+    // Lancer la pluie d'emojis
+    function startEmojiRain(emojis) {
+      // Nettoyer toute pluie précédente
+      emojiRain.innerHTML = '';
+      
+      // Créer 30 emojis qui tombent
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const emoji = document.createElement('div');
+          emoji.className = 'emoji';
+          emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          emoji.style.left = `${Math.random() * 100}%`;
+          emoji.style.animationDuration = `${Math.random() * 3 + 2}s`;
+          emoji.style.fontSize = `${Math.random() * 20 + 20}px`;
+          emoji.style.opacity = Math.random() * 0.5 + 0.5;
+          
+          emojiRain.appendChild(emoji);
+          
+          // Supprimer l'emoji après sa chute
+          setTimeout(() => {
+            if (emoji.parentNode) {
+              emoji.parentNode.removeChild(emoji);
+            }
+          }, 5000);
+        }, i * 200);
+      }
+    }
+
+    // Créer un effet de confetti
+    function createConfetti() {
+      const confettiContainer = document.createElement('div');
+      confettiContainer.style.position = 'fixed';
+      confettiContainer.style.top = '0';
+      confettiContainer.style.left = '0';
+      confettiContainer.style.width = '100%';
+      confettiContainer.style.height = '100%';
+      confettiContainer.style.pointerEvents = 'none';
+      confettiContainer.style.zIndex = '999';
+      
+      document.body.appendChild(confettiContainer);
+      
+      const colors = ['#ff4d6d', '#4361ee', '#4cc9f0', '#ffd166', '#2ec4b6'];
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.top = '-20px';
+        confetti.style.left = `${Math.random() * 100}%`;
+        
+        confettiContainer.appendChild(confetti);
+        
+        const animation = confetti.animate([
+          { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+          { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+        ], {
+          duration: Math.random() * 3000 + 2000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.1, 1)'
+        });
+        
+        animation.onfinish = () => {
+          confetti.remove();
+        };
+      }
+      
+      // Supprimer le conteneur après l'animation
+      setTimeout(() => {
+        confettiContainer.remove();
+      }, 5000);
+    }
+
+    // Initialiser le jeu du niveau 2 (Phaser)
+    function initLevel2Game() {
+      // Configuration de base pour Phaser
+      const config = {
+        type: Phaser.AUTO,
+        width: 400,
+        height: 300,
+        parent: 'phaser-game',
+        physics: {
+          default: 'arcade',
+          arcade: {
+            gravity: { y: 300 },
+            debug: false
+          }
+        },
+        scene: {
+          preload: preloadLevel2,
+          create: createLevel2,
+          update: updateLevel2
+        }
+      };
+      
+      // Créer une nouvelle instance de jeu
+      gameState.phaserGame = new Phaser.Game(config);
+      
+      function preloadLevel2() {
+        // Charger une image de ballon plus visible
+        this.load.image('ball', 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="%23FFFFFF" stroke="%23000000" stroke-width="2"/><path d="M50,5 A45,45 0 0,1 95,50 A45,45 0 0,1 50,95 A45,45 0 0,1 5,50 A45,45 0 0,1 50,5 z" fill="none" stroke="%23000000" stroke-width="2"/><path d="M50,5 Q75,25 50,45 Q25,25 50,5" fill="none" stroke="%23000000" stroke-width="2"/><path d="M50,55 Q75,75 50,95 Q25,75 50,55" fill="none" stroke="%23000000" stroke-width="2"/></svg>');
+        this.load.image('goal', 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50"><rect x="0" y="0" width="100" height="50" fill="%234361ee" opacity="0.7"/><rect x="40" y="0" width="20" height="10" fill="%23FFFFFF"/></svg>');
+        this.load.image('ground', 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="10" viewBox="0 0 100 10"><rect x="0" y="0" width="100" height="10" fill="%2370ad47"/></svg>');
+      }
+      
+      function createLevel2() {
+        // Ajouter le sol
+        this.ground = this.physics.add.staticGroup();
+        this.ground.create(200, 290, 'ground').setScale(4, 2).refreshBody();
+        
+        // Ajouter le but
+        this.goal = this.physics.add.staticGroup();
+        this.goal.create(200, 50, 'goal').setScale(1.5, 1).refreshBody();
+        
+        // Ajouter la balle - plus grande et plus visible
+        this.ball = this.physics.add.sprite(200, 250, 'ball').setScale(0.7);
+        this.ball.setBounce(0.7);
+        this.ball.setCollideWorldBounds(true);
+        this.ball.setInteractive();
+        
+        // Ajouter un contour pour mieux voir le ballon
+        this.ball.setStrokeStyle(4, 0x000000);
+        
+        // Ajouter la collision avec le sol
+        this.physics.add.collider(this.ball, this.ground);
+        
+        // Gestionnaire de clic sur la balle
+        this.input.on('pointerdown', (pointer) => {
+          if (Phaser.Geom.Rectangle.Contains(this.ball.getBounds(), pointer.x, pointer.y)) {
+            // Jouer un son de tir
+            playSound(392.00, 0.1); // Son Sol
+            
+            // Tirer la balle vers le haut
+            this.ball.setVelocity(Phaser.Math.Between(-100, 100), -300);
+          }
+        });
+        
+        // Vérifier les buts
+        this.physics.add.overlap(this.ball, this.goal, scoreGoal, null, this);
+        
+        // Score text
+        this.scoreText = this.add.text(20, 20, 'Score: 0', { fontSize: '20px', fill: '#000', backgroundColor: '#fff', padding: { x: 5, y: 2 } });
+      }
+      
+      function updateLevel2() {
+        // Ralentir progressivement la balle
+        this.ball.setVelocityX(this.ball.body.velocity.x * 0.98);
+        
+        // Réinitialiser la balle si elle sort de l'écran
+        if (this.ball.y > 350 || this.ball.x < -50 || this.ball.x > 450) {
+          resetBall.call(this);
+        }
+      }
+      
+      function resetBall() {
+        this.ball.setPosition(200, 250);
+        this.ball.setVelocity(0, 0);
+      }
+      
+      function scoreGoal() {
+        // Jouer un son de but
+        playSound(523.25, 0.3); // Son Do (aigu)
+        
+        // Augmenter le score
+        gameState.gameScore += 10;
+        this.scoreText.setText(`Score: ${gameState.gameScore}`);
+        gameScoreEl.textContent = gameState.gameScore;
+        
+        // Effet de confetti pour célébrer le but
+        createConfetti();
+        
+        // Réinitialiser la balle
+        resetBall.call(this);
+        
+        // Mettre à jour l'UI
+        updateUI();
+      }
+    }
+  </script>
+</body>
+</html>
